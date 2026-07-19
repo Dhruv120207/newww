@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Isha Designer - Offline Address Slip Generator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #F3F4F6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            margin: 0;
+        }
+        .panel {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 460px;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #1F2937;
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-size: 22px;
+            border-bottom: 2px solid #E5E7EB;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+        .subtitle {
+            color: #6B7280;
+            font-size: 13px;
+            margin-bottom: 25px;
+            margin-top: 5px;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4B5563;
+            margin-bottom: 5px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E5E7EB;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        input:focus, textarea:focus {
+            border-color: #3B82F6;
+        }
+        textarea {
+            resize: none;
+            height: 70px;
+        }
+        .row {
+            display: flex;
+            gap: 12px;
+        }
+        button {
+            width: 100%;
+            background-color: #10B981;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #059669;
+        }
+        .status-msg {
+            font-size: 11px;
+            color: #2563EB;
+            margin-top: 4px;
+            display: block;
+            min-height: 15px;
+        }
+        
+        .btn-add-more {
+            background-color: #E5E7EB;
+            color: #4B5563;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 4px;
+            width: auto;
+            margin-top: 5px;
+            margin-bottom: 10px;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+        .btn-add-more:hover {
+            background-color: #D1D5DB;
+            color: #1F2937;
+        }
+        
+        /* --- LOGS TABLE STYLING --- */
+        .logs-container {
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 95%;
+            max-width: 1100px;
+        }
+        .logs-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #E5E7EB;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .logs-header h3 {
+            margin: 0;
+            color: #1F2937;
+        }
+        .logs-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-export {
+            background-color: #2563EB;
+            padding: 8px 15px;
+            font-size: 13px;
+            width: auto;
+            margin: 0;
+        }
+        .btn-export:hover {
+            background-color: #1D4ED8;
+        }
+        .btn-clear {
+            background-color: #EF4444;
+            padding: 8px 15px;
+            font-size: 13px;
+            width: auto;
+            margin: 0;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-clear:hover {
+            background-color: #DC2626;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 300px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+        th, td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        th {
+            background-color: #F9FAFB;
+            color: #4B5563;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        tr:hover {
+            background-color: #F9FAFB;
+        }
+        .log-price-text {
+            font-weight: 600; 
+            color: #10B981;
+            font-size: 11px; 
+        }
+
+        /* --- STYLING FOR THE PRINT SLIP --- */
+        #printArea { display: none; }
+
+        .watermark{
+            display:none;
+        }
+        
+        @media print {
+            @page { 
+                size: auto; 
+                margin: 0mm; 
+            }
+            html, body {
+                background-color: transparent;
+                margin: 0mm !important;
+                padding: 0mm !important;
+                height: 100% !important;
+                overflow: hidden !important;
+            }
+            .panel, .logs-container, body > h2, body > .subtitle, script { 
+                display: none !important; 
+                visibility: hidden !important;
+            }
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea {
+                display: block !important;
+                position: absolute;
+                left: 5mm; 
+                top: 5mm; 
+                width: 105mm; 
+                max-height: 95%;
+                page-break-after: avoid !important;
+                page-break-inside: avoid !important;
+                page-break-before: avoid !important;
+            }
+            .slip-box {
+                border: 3px dashed #000000;
+                padding: 15px;
+                width: 100%;
+                position: relative;
+                overflow: hidden;
+                font-family: monospace; font-size: 14px; line-height: 1.4;
+                background-color: white;
+                box-sizing: border-box;
+                page-break-after: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            .slip-title {
+                font-size: 22px; font-weight: bold; text-align: center;
+                margin-bottom: 2px;
+                letter-spacing: 1px;
+            }
+            .slip-subtitle {
+                font-size: 13px; text-align: center; font-weight: bold;
+                border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 12px;
+            }
+            .slip-row {
+                margin-bottom: 6px;
+                display: flex;
+                align-items: flex-start;
+                word-break: break-all;
+                overflow-wrap: anywhere;
+            }
+            .slip-row strong {
+                white-space: nowrap;
+                margin-right: 5px;
+            }
+            .slip-val {
+                white-space: pre-wrap;
+            }
+            .price-badge-hidden {
+                display: none !important;
+            }
+            
+            .slip-footer {
+                border-top: 1px solid #000;
+                padding-top: 8px;
+                margin-top: 10px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .thank-you-msg {
+                font-size: 12px;
+                font-weight: bold;
+                text-align: left;
+            }
+            .slip-timestamp {
+                font-size: 10px;
+                color: #000;
+                text-align: right;
+            }
+            .watermark{
+                display:block !important;
+                position:absolute;
+                top:50%;
+                left:50%;
+                width:220px;
+                height:auto;
+                transform:translate(-50%,-50%);
+                opacity: 0.3;;
+                z-index:0;
+            }
+
+                .slip-box > *:not(.watermark){
+                position:relative;
+                z-index:1;
+                }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="panel">
+        <h2>Address Slip Generator</h2>
+        <div class="subtitle">Version 1.0.0.5</div>
+        
+        <div class="form-group">
+            <label>Customer Name</label>
+            <input type="text" id="custName" placeholder="Enter customer name" onblur="this.value = this.value.toUpperCase();">
+        </div>
+
+        <div class="row">
+            <div class="form-group" style="width: 50%;">
+                <label>Pincode</label>
+                <input type="text" id="custPin" placeholder="6-digit Pincode" maxlength="6" oninput="fetchCityFromPincode()">
+                <span id="pinStatus" class="status-msg"></span>
+            </div>
+            <div class="form-group" style="width: 50%;">
+                <label>City & State</label>
+                <input type="text" id="custCity" placeholder="Auto-filled..." style="background-color: #F9FAFB;" readonly>
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 5px;">
+            <label>Full Address</label>
+            <textarea id="custAddress" placeholder="House/Shop No, Street, Area..." onblur="this.value = this.value.toUpperCase();"></textarea>
+        </div>
+        
+        <button type="button" class="btn-add-more" onclick="toggleMoreAddress()">➕ Add More Address Details</button>
+        
+        <div class="form-group" id="moreAddressGroup" style="display: none;">
+            <label>Additional Address Info (Landmark, Floor, etc.)</label>
+            <input type="text" id="custAddressMore" placeholder="e.g. Near Temple, 3rd Floor" onblur="this.value = this.value.toUpperCase();">
+        </div>
+
+        <div class="row">
+            <div class="form-group" style="width: 50%;">
+                <label>Mobile No</label>
+                <input type="text" id="custMobile" placeholder="Primary mobile" maxlength="10">
+            </div>
+            <div class="form-group" style="width: 50%;">
+                <label>WhatsApp No</label>
+                <input type="text" id="custAltMobile" placeholder="WhatsApp mobile" maxlength="10">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Price</label>
+            <input type="text" id="custPrice" placeholder="e.g. ₹1500">
+        </div>
+
+        <button onclick="processOrder()">🖨️ Print & Save Data</button>
+    </div>
+
+    <div class="logs-container">
+        <div class="logs-header">
+            <h3>Saved Records History</h3>
+            <div class="logs-actions">
+                <button class="btn-export" onclick="exportToCSV()">📊 Export to Excel (CSV)</button>
+                <button class="btn-clear" onclick="clearAllHistory()">🗑️ Clear All History</button>
+            </div>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Name</th>
+                        <th>Address</th>
+                        <th>City / State</th>
+                        <th>Pincode</th>
+                        <th>Mobile</th>
+                        <th>WhatsApp</th>
+                        <th>Price Amount</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="logsTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="printArea">
+        <div class="slip-box">
+            <img src="ishalogo.jpeg" class="watermark" alt="Watermark">
+            <div class="slip-title">ISHA DESIGNER</div>
+            <div class="slip-subtitle">M: 9709700650</div>
+            <div class="slip-subtitle">M: 9825585048</div>
+            
+            <div class="slip-row"><strong>NAME:</strong> <span id="lblName" class="slip-val"></span></div>
+            <div class="slip-row"><strong>ADDRESS:</strong> <span id="lblAddress" class="slip-val"></span></div>
+            <div class="slip-row"><strong>CITY:</strong> <span id="lblCity" class="slip-val"></span></div>
+            <div class="slip-row"><strong>PINCODE:</strong> <span id="lblPin" class="slip-val"></span></div>
+            <div class="slip-row"><strong>MOBILE:</strong> <span id="lblMobile" class="slip-val"></span></div>
+            <div class="slip-row" id="lblAltMobileContainer" style="display: none;"><strong>WHATSAPP:</strong> <span id="lblAltMobile" class="slip-val"></span></div>
+            
+            <div id="lblPriceContainer" class="price-badge-hidden">
+                <span id="lblPrice"></span>
+            </div>
+            
+            <div class="slip-footer">
+                <div class="thank-you-msg">Thank you for shopping with us!</div>
+                <div class="slip-timestamp" id="lblTimestamp"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", loadRecordsTable);
+
+        function toggleMoreAddress() {
+            const extraGroup = document.getElementById("moreAddressGroup");
+            if (extraGroup.style.display === "none") {
+                extraGroup.style.display = "block";
+            } else {
+                extraGroup.style.display = "none";
+            }
+        }
+
+        function fetchCityFromPincode() {
+            const pinInput = document.getElementById("custPin").value.trim();
+            const cityInput = document.getElementById("custCity");
+            const statusMsg = document.getElementById("pinStatus");
+
+            if (pinInput.length === 6) {
+                statusMsg.innerText = "🔍 Finding city...";
+                statusMsg.style.color = "#2563EB";
+
+                fetch(`https://api.postalpincode.in/pincode/${pinInput}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data && data[0] && data[0].Status === "Success") {
+                            const district = data[0].PostOffice[0].District;
+                            const state = data[0].PostOffice[0].State;
+                            cityInput.value = `${district}, ${state}`.toUpperCase();
+                            statusMsg.innerText = "✅ Found!";
+                            statusMsg.style.color = "#10B981";
+                        } else {
+                            cityInput.value = "";
+                            statusMsg.innerText = "❌ Invalid Pincode";
+                            statusMsg.style.color = "#EF4444";
+                        }
+                    })
+                    .catch(error => {
+                        statusMsg.innerText = "⚠️ Network busy, try again";
+                        statusMsg.style.color = "#F59E0B";
+                    });
+            } else {
+                cityInput.value = "";
+                statusMsg.innerText = "";
+            }
+        }
+
+        function resetForm() {
+            document.getElementById("custName").value = "";
+            document.getElementById("custAddress").value = "";
+            document.getElementById("custAddressMore").value = "";
+            document.getElementById("custCity").value = "";
+            document.getElementById("custPin").value = "";
+            document.getElementById("custMobile").value = "";
+            document.getElementById("custAltMobile").value = "";
+            document.getElementById("custPrice").value = "";
+            document.getElementById("pinStatus").innerText = "";
+            document.getElementById("moreAddressGroup").style.display = "none";
+        }
+
+        function clearAllHistory() {
+            const confirmDelete = confirm("⚠️ Danger! This will permanently delete ALL saved customer records from this computer. Make sure you have downloaded your Excel backup first.\n\nDo you want to continue?");
+            if (confirmDelete) {
+                localStorage.removeItem("isha_orders");
+                loadRecordsTable();
+                alert("✅ History successfully cleared!");
+            }
+        }
+
+        function processOrder() {
+            const name = document.getElementById("custName").value.trim();
+            let address = document.getElementById("custAddress").value.trim();
+            const addressMore = document.getElementById("custAddressMore").value.trim();
+            const city = document.getElementById("custCity").value.trim();
+            const pin = document.getElementById("custPin").value.trim();
+            const mobile = document.getElementById("custMobile").value.trim();
+            const altMobile = document.getElementById("custAltMobile").value.trim();
+            const price = document.getElementById("custPrice").value.trim();
+
+            if(!name || !address || !city || !pin || !mobile) {
+                alert("Please fill in all mandatory fields before printing!");
+                return;
+            }
+
+            if(addressMore !== "") {
+                address = address + ", " + addressMore;
+            }
+
+            const timestamp = new Date().toLocaleString();
+
+            const orderData = {
+                date: timestamp,
+                name: name.toUpperCase(),
+                address: address.toUpperCase(),
+                city: city.toUpperCase(),
+                pin: pin,
+                mobile: mobile,
+                altMobile: altMobile || "-",
+                price: price || "-"
+            };
+
+            document.getElementById("lblName").innerText = orderData.name;
+            document.getElementById("lblAddress").innerText = orderData.address;
+            document.getElementById("lblCity").innerText = orderData.city;
+            document.getElementById("lblPin").innerText = orderData.pin;
+            document.getElementById("lblMobile").innerText = orderData.mobile;
+            document.getElementById("lblTimestamp").innerText = orderData.date;
+
+            const altMobileContainer = document.getElementById("lblAltMobileContainer");
+            if (altMobile !== "") {
+                document.getElementById("lblAltMobile").innerText = orderData.altMobile;
+                altMobileContainer.style.display = "flex";
+            } else {
+                altMobileContainer.style.display = "none";
+            }
+
+            document.getElementById("lblPrice").innerText = orderData.price;
+
+            let records = JSON.parse(localStorage.getItem("isha_orders")) || [];
+            records.unshift(orderData);
+            localStorage.setItem("isha_orders", JSON.stringify(records));
+
+            loadRecordsTable();
+            window.print();
+        }
+
+function loadRecordsTable() {
+    const records = JSON.parse(localStorage.getItem("isha_orders")) || [];
+    const tbody = document.getElementById("logsTableBody");
+    tbody.innerHTML = "";
+
+    if(records.length === 0) {
+        tbody.innerHTML =
+        `<tr>
+            <td colspan="9" style="text-align:center;color:#9CA3AF;">
+                No records found.
+            </td>
+        </tr>`;
+        return;
+    }
+
+    records.forEach((item,index) => {
+
+        let row = `
+        <tr>
+            <td>${item.date}</td>
+            <td style="font-weight:600;">${item.name}</td>
+            <td>${item.address}</td>
+            <td>${item.city}</td>
+            <td>${item.pin}</td>
+            <td>${item.mobile}</td>
+            <td>${item.altMobile}</td>
+            <td class="log-price-text">${item.price}</td>
+
+            <td>
+                <button onclick="reprintRecord(${index})"
+                        style="background:#2563EB;color:white;padding:5px 8px;font-size:11px;width:auto;margin-right:5px;">
+                    Print
+                </button>
+
+                <button onclick="deleteRecord(${index})"
+                        style="background:#EF4444;color:white;padding:5px 8px;font-size:11px;width:auto;">
+                    Delete
+                </button>
+            </td>
+        </tr>
+        `;
+
+        tbody.innerHTML += row;
+    });
+}
+
+        function exportToCSV() {
+            const records = JSON.parse(localStorage.getItem("isha_orders")) || [];
+            if(records.length === 0) {
+                alert("There are no records to export yet!");
+                return;
+            }
+
+            let csvContent = "\uFEFF"; 
+            csvContent += "Date & Time,Customer Name,Full Address,City-State,Pincode,Mobile No,Alt Mobile No,Price Amount\n";
+
+            records.forEach(item => {
+                let row = [
+                    `"${item.date}"`,
+                    `"${item.name}"`,
+                    `"${item.address.replace(/"/g, '""')}"`, 
+                    `"${item.city}"`,
+                    `"${item.pin}"`,
+                    `"${item.mobile}"`,
+                    `"${item.altMobile}"`,
+                    `"${item.price}"`
+                ].join(",");
+                csvContent += row + "\n";
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Isha_Designer_Orders_${new Date().toISOString().slice(0,10)}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        window.onafterprint = function() {
+            resetForm();
+        };
+        function deleteRecord(index){
+
+    let records =
+    JSON.parse(localStorage.getItem("isha_orders")) || [];
+
+    if(confirm("Delete this record?")){
+
+        records.splice(index,1);
+
+        localStorage.setItem(
+            "isha_orders",
+            JSON.stringify(records)
+        );
+
+        loadRecordsTable();
+    }
+}
+function reprintRecord(index){
+
+    const records =
+    JSON.parse(localStorage.getItem("isha_orders")) || [];
+
+    const item = records[index];
+
+    document.getElementById("lblName").innerText = item.name;
+    document.getElementById("lblAddress").innerText = item.address;
+    document.getElementById("lblCity").innerText = item.city;
+    document.getElementById("lblPin").innerText = item.pin;
+    document.getElementById("lblMobile").innerText = item.mobile;
+    document.getElementById("lblTimestamp").innerText = item.date;
+
+    if(item.altMobile && item.altMobile !== "-"){
+        document.getElementById("lblAltMobile").innerText =
+        item.altMobile;
+
+        document.getElementById(
+            "lblAltMobileContainer"
+        ).style.display = "flex";
+    }
+    else{
+        document.getElementById(
+            "lblAltMobileContainer"
+        ).style.display = "none";
+    }
+
+    window.print();
+}
+    </script>
+</body>
+</html>
